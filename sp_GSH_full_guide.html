@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>sp_GSH.js 전체 함수 분석 가이드</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',sans-serif;background:#1e1e2e;color:#cdd6f4;font-size:14px;line-height:1.6}
+h1{font-size:20px;font-weight:600;color:#cba6f7;padding:20px 20px 4px}
+.meta{color:#6c7086;font-size:12px;padding:2px 20px 16px}
+.search-wrap{padding:0 16px 12px;background:#181825;position:sticky;top:0;z-index:20}
+#search{width:100%;padding:8px 14px;border-radius:8px;border:1px solid #313244;background:#11111b;color:#cdd6f4;font-size:13px;font-family:'Segoe UI',sans-serif;margin-top:8px}
+#search:focus{outline:none;border-color:#cba6f7}
+.tabs{display:flex;gap:0;border-bottom:1px solid #313244;padding:0 8px;background:#181825;overflow-x:auto;flex-wrap:nowrap}
+.tab{padding:9px 14px;cursor:pointer;font-size:12px;font-weight:500;color:#6c7086;border-bottom:2px solid transparent;white-space:nowrap;transition:all .15s}
+.tab:hover{color:#cdd6f4}
+.tab.active{color:#cba6f7;border-bottom-color:#cba6f7}
+.tab .count{font-size:10px;background:#313244;padding:1px 5px;border-radius:10px;margin-left:4px}
+.section{display:none;padding:14px 14px 40px}
+.section.active{display:block}
+.fn-card{background:#181825;border:1px solid #313244;border-radius:8px;margin-bottom:10px;overflow:hidden}
+.fn-card.hidden{display:none}
+.fn-header{padding:10px 14px;cursor:pointer;display:flex;align-items:flex-start;justify-content:space-between;background:#1e1e2e;user-select:none;gap:8px}
+.fn-header:hover{background:#24243e}
+.fn-meta{flex:1}
+.fn-title{font-family:'Courier New',monospace;font-size:12px;font-weight:700;color:#89b4fa;word-break:break-all}
+.fn-desc{font-size:11px;color:#a6adc8;margin-top:3px}
+.badges{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.badge{font-size:10px;padding:1px 7px;border-radius:10px}
+.b-update{background:#1a3a1a;color:#a6e3a1}
+.b-click{background:#1a2744;color:#89b4fa}
+.b-load{background:#2e1f3a;color:#cba6f7}
+.b-calc{background:#3a2d12;color:#fab387}
+.b-cda{background:#1e2a3a;color:#74c7ec}
+.b-pmd{background:#2e1a2e;color:#f5c2e7}
+.b-hpm{background:#1a3a2a;color:#a6e3a1}
+.b-hg{background:#3a2a1a;color:#fab387}
+.b-scd{background:#3a1a1a;color:#f38ba8}
+.b-uz{background:#1a2a3a;color:#89dceb}
+.b-ff{background:#2a2a1a;color:#f9e2af}
+.chevron{color:#585b70;font-size:10px;flex-shrink:0;transition:transform .2s;margin-top:2px}
+.chevron.open{transform:rotate(180deg)}
+.fn-body{display:none}
+.fn-body.open{display:block}
+.block{padding:10px 14px;border-top:1px solid #313244}
+.block-title{font-size:10px;font-weight:700;color:#585b70;text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px}
+.step{display:flex;gap:8px;align-items:flex-start;margin-bottom:6px}
+.num{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0}
+.nb{background:#1a2744;color:#89b4fa}
+.ng{background:#1e3a2f;color:#a6e3a1}
+.na{background:#3a2d12;color:#fab387}
+.nr{background:#3b1a1a;color:#f38ba8}
+.step-text{font-size:12px;color:#cdd6f4;line-height:1.6}
+.step-text code{font-family:'Courier New',monospace;font-size:10px;background:#313244;padding:1px 4px;border-radius:3px;color:#f5c2e7}
+.var-table{width:100%;border-collapse:collapse;font-size:11px}
+.var-table td{padding:4px 6px;border-bottom:1px solid #313244;vertical-align:top}
+.var-table td:first-child{font-family:'Courier New',monospace;font-weight:700;color:#f38ba8;width:30px;padding-right:10px}
+.var-table td:last-child{color:#a6adc8}
+.code-block{background:#11111b;border-top:1px solid #313244;padding:12px 14px;overflow-x:auto}
+pre{font-family:'Courier New',monospace;font-size:11px;line-height:1.8;color:#cdd6f4;white-space:pre}
+.kw{color:#cba6f7}.fn{color:#89dceb}.str{color:#a6e3a1}.cmt{color:#585b70;font-style:italic}.nl{color:#fab387}
+.trigger-row{padding:8px 14px;background:#11111b;border-top:1px solid #313244;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tl{font-size:10px;color:#585b70;text-transform:uppercase;letter-spacing:.05em}
+.tv{font-family:'Courier New',monospace;font-size:10px;background:#1e1e2e;color:#f5c2e7;padding:1px 6px;border-radius:3px;border:1px solid #313244}
+.group-header{font-size:13px;font-weight:600;color:#cba6f7;padding:8px 0 10px;margin-top:4px;border-bottom:1px solid #313244;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.group-count{font-size:11px;color:#6c7086;font-weight:400}
+</style>
+</head>
+<body>
+
+<h1>sp_GSH.js 전체 함수 분석 가이드</h1>
+<div class="meta">Honeywell Experion PKS · R530.1 · 총 414개 함수 · 그룹별 정리</div>
+
+<div class="search-wrap">
+  <input type="text" id="search" placeholder="🔍 함수명 검색 (예: CDA_Bar, valve, alarm...)">
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('cda')">CDA <span class="count">53</span></div>
+  <div class="tab" onclick="switchTab('pmd')">PMD <span class="count">50</span></div>
+  <div class="tab" onclick="switchTab('hpm')">HPM <span class="count">46</span></div>
+  <div class="tab" onclick="switchTab('hg')">HG <span class="count">37</span></div>
+  <div class="tab" onclick="switchTab('scd')">Scd <span class="count">27</span></div>
+  <div class="tab" onclick="switchTab('uz')">UZ <span class="count">17</span></div>
+  <div class="tab" onclick="switchTab('ff')">FF <span class="count">9</span></div>
+  <div class="tab" onclick="switchTab('all')">All_ <span class="count">18</span></div>
+  <div class="tab" onclick="switchTab('common')">공통/초기화 <span class="count">~50</span></div>
+  <div class="tab" onclick="switchTab('trend')">트렌드 <span class="count">~20</span></div>
+</div>
+
+<!-- ===================== CDA ===================== -->
+<div id="tab-cda" class="section active">
+<div class="group-header">CDA_ — Continuous Drive Algorithm <span class="group-count">(일반 아날로그/디지털 제어 장치용)</span></div>
+
+<!-- RegCntl Mode -->
+<div class="fn-card">
+  <div class="fn-header" onclick="toggle(this)">
+    <div class="fn-meta">
+      <div class="fn-title">CDA_RegCntl_Mode_Hialm_RedTag_EUDesc_OnUpdate(e)</div>
+      <div class="fn-desc">제어루프 모드 표시 + 하이알람 타입 + 레드태그 + 공학단위 일괄 업데이트</div>
+      <div class="badges"><span class="badge b-update">OnUpdate</span><span class="badge b-cda">RegCntl</span></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="fn-body">
+    <div class="block">
+      <div class="block-title">동작 순서</div>
+      <div class="step"><div class="num nb">1</div><div class="step-text"><code>cp_mode</code> 값 읽어 <code>TxtMode.innerText</code> 에 첫 글자만 표시 (A=Auto, M=Manual, C=Cascade)</div></div>
+      <div class="step"><div class="num nb">2</div><div class="step-text"><code>cp_nmode</code>(정상모드) 비교 → 현재모드와 다르면 <code>TxtMode_not_in_NMode</code> 스타일, 같으면 <code>TxtMode_in_NMode</code></div></div>
+      <div class="step"><div class="num nb">3</div><div class="step-text"><code>cp_nmodeAttr</code> 있으면 프로그램 모드 표시 (lineColor, textColor 변경)</div></div>
+      <div class="step"><div class="num nb">4</div><div class="step-text"><code>cp_PID_hialm.type</code> 읽어 <code>TxtHiAlmTypePIDA</code> 에 텍스트 표시</div></div>
+      <div class="step"><div class="num nb">5</div><div class="step-text">레드태그(<code>cp_redtag</code>=1) → <code>WdgRedTag_On</code>, 아니면 <code>WdgRedTag_Off</code></div></div>
+      <div class="step"><div class="num nb">6</div><div class="step-text"><code>cp_initman</code>=1 → <code>Init_Active</code>, AntiWindup 상태 → LinWR 스타일 변경</div></div>
+      <div class="step"><div class="num nb">7</div><div class="step-text"><code>cp_TagnameEU</code> 없으면 <code>tagname.cp_eudesc</code> 에서 공학단위 읽어 <code>TxtEUDesc</code> 표시</div></div>
+    </div>
+    <div class="block">
+      <div class="block-title">PID 하이알람 타입 코드</div>
+      <table class="var-table">
+        <tr><td>0</td><td>없음</td><td style="width:40px">4</td><td>DVL (편차 하한)</td></tr>
+        <tr><td>1</td><td>CTL (제어 알람)</td><td>5</td><td>ADV (진급 알람)</td></tr>
+        <tr><td>2</td><td>SI (안전 인터록)</td><td>6</td><td>OPH (출력 상한)</td></tr>
+        <tr><td>3</td><td>DVH (편차 상한)</td><td>7</td><td>OPL (출력 하한)</td></tr>
+      </table>
+    </div>
+    <div class="block">
+      <div class="block-title">변수 역할 (t, a, o, r, s, l, n)</div>
+      <table class="var-table">
+        <tr><td>e</td><td>ScriptData 소스 엘리먼트</td></tr>
+        <tr><td>t</td><td>TxtHiAlmTypePIDA 오브젝트</td></tr>
+        <tr><td>a</td><td>TxtHiAlmTypeDACA 오브젝트</td></tr>
+        <tr><td>o</td><td>TxtInit 오브젝트</td></tr>
+        <tr><td>r</td><td>cp_mode 값, 이후 cp_nmodeAttr 값으로 재사용</td></tr>
+        <tr><td>s</td><td>커스텀 프로퍼티 파라미터명 (cp_mode, cp_nmode 등)</td></tr>
+        <tr><td>l</td><td>TxtMode 오브젝트</td></tr>
+        <tr><td>n</td><td>부모 shape 엘리먼트</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Numeric PVFormat -->
+<div class="fn-card">
+  <div class="fn-header" onclick="toggle(this)">
+    <div class="fn-meta">
+      <div class="fn-title">CDA_Numeric_AlpPVFormat_OnUpdate(e)</div>
+      <div class="fn-desc">PV 소수점 자리수 포맷 설정 (ScConAlpPV, ConAlpSP 공통 적용)</div>
+      <div class="badges"><span class="badge b-update">OnUpdate</span><span class="badge b-cda">Numeric</span></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="fn-body">
+    <div class="block">
+      <div class="block-title">동작</div>
+      <div class="step"><div class="num nb">1</div><div class="step-text"><code>tagname.cp_pvformat</code> 값 읽기 → null이면 커스텀프로퍼티 <code>cp_pvformat</code> 읽기</div></div>
+      <div class="step"><div class="num nb">2</div><div class="step-text">숫자이고 소수점 없으면 <code>numericDisplayFormat = "%.Nf"</code> 포맷 적용</div></div>
+      <div class="step"><div class="num nb">3</div><div class="step-text"><code>ScConAlpPV</code> 와 <code>ConAlpSP</code> 양쪽에 동일 포맷 적용</div></div>
+      <div class="step"><div class="num nr">X</div><div class="step-text">유효하지 않은 포맷이면 <code>logMessage</code> 에 에러 기록</div></div>
+    </div>
+    <div class="block">
+      <div class="block-title">변수 역할</div>
+      <table class="var-table">
+        <tr><td>e</td><td>ScriptData 소스</td></tr>
+        <tr><td>t</td><td>최종 포맷 문자열 (예: "%.2f")</td></tr>
+        <tr><td>a</td><td>부모 shape 엘리먼트</td></tr>
+        <tr><td>o</td><td>cp_pvformat 값 (숫자 문자열)</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Bar OnUpdate -->
+<div class="fn-card">
+  <div class="fn-header" onclick="toggle(this)">
+    <div class="fn-meta">
+      <div class="fn-title">CDA_Bar_OnUpdate(e)</div>
+      <div class="fn-desc">바 그래프 PV/SP/알람 한계선 전체 업데이트 — 가장 복잡한 함수 중 하나</div>
+      <div class="badges"><span class="badge b-update">OnUpdate</span><span class="badge b-cda">Bar</span><span class="badge b-calc">복잡</span></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="fn-body">
+    <div class="block">
+      <div class="block-title">동작 순서</div>
+      <div class="step"><div class="num nb">1</div><div class="step-text">모드 표시: <code>cp_mode</code> → <code>TxtMode</code> 첫 글자, <code>cp_nmode</code> 비교 → 스타일 변경</div></div>
+      <div class="step"><div class="num nb">2</div><div class="step-text">범위 계산: <code>cp_rangeHI/LO</code> → 없으면 <code>cp_pveuhi/lo</code> 사용</div></div>
+      <div class="step"><div class="num nb">3</div><div class="step-text">PV 값 클램핑 (rangeLO~rangeHI 사이로 제한) → <code>IndPV.value = (PV-LO)/(HI-LO)*100</code></div></div>
+      <div class="step"><div class="num nb">4</div><div class="step-text">SP 있으면 동일 방식으로 <code>IndSP.value</code> 계산</div></div>
+      <div class="step"><div class="num nb">5</div><div class="step-text">HH/H/L/LL 알람 한계선: 우선순위 ≠ JOURNAL/NONE 이면 표시, 값 위치 계산</div></div>
+      <div class="step"><div class="num nb">6</div><div class="step-text">PV가 알람 한계 초과 시 levelFillColor를 알람 색상으로, 아니면 NotActive 스타일</div></div>
+      <div class="step"><div class="num nb">7</div><div class="step-text"><code>cp_badctlfl</code> 또는 <code>cp_pvsts</code> 읽어 <code>TxtBad</code> 스타일 결정</div></div>
+    </div>
+    <div class="block">
+      <div class="block-title">변수 역할 (t, a, o, r, s, l, n, i, p)</div>
+      <table class="var-table">
+        <tr><td>e</td><td>ScriptData 소스</td></tr>
+        <tr><td>t</td><td>rangeHI 값</td></tr>
+        <tr><td>a</td><td>IndLL 오브젝트 (LoLo 알람 인디케이터)</td></tr>
+        <tr><td>o</td><td>알람 트립포인트 값 (tp)</td></tr>
+        <tr><td>r</td><td>알람 우선순위 문자열</td></tr>
+        <tr><td>s</td><td>cp_badctlfl 파라미터명, IndHH 오브젝트로 재사용</td></tr>
+        <tr><td>l</td><td>IndL 오브젝트 (Lo 알람 인디케이터)</td></tr>
+        <tr><td>n</td><td>IndH 오브젝트 (Hi 알람 인디케이터)</td></tr>
+        <tr><td>i</td><td>부모 shape 엘리먼트</td></tr>
+        <tr><td>p</td><td>cp_mode 프로퍼티명, 이후 각종 값으로 재사용</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- OnOffValves -->
+<div class="fn-card">
+  <div class="fn-header" onclick="toggle(this)">
+    <div class="fn-meta">
+      <div class="fn-title">CDA_OnOffValves_AlpGPV_OnUpdate(e)</div>
+      <div class="fn-desc">On/Off 밸브 상태 표시 (Open/Close/Bad) + GOP 연동</div>
+      <div class="badges"><span class="badge b-update">OnUpdate</span><span class="badge b-cda">밸브</span></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="fn-body">
+    <div class="block">
+      <div class="block-title">동작</div>
+      <div class="step"><div class="num nb">1</div><div class="step-text">PV 값(a) 읽어 → <code>cp_styleForPV{값}</code> 스타일명(o) 결정</div></div>
+      <div class="step"><div class="num nb">2</div><div class="step-text"><code>PlgIn.styleClass = "PlgIn_" + o</code>, <code>PlgOut.styleClass = "PlgOut_" + o</code></div></div>
+      <div class="step"><div class="num nb">3</div><div class="step-text">PV == <code>cp_BadPVState</code> 이면 <code>TxtBad_Bad</code>, 아니면 <code>TxtBad_NotBad</code></div></div>
+      <div class="step"><div class="num nb">4</div><div class="step-text"><code>cp_gop</code> 있으면 GOP 값으로 추가 스타일 → <code>WdgC</code> 업데이트</div></div>
+    </div>
+    <div class="block">
+      <div class="block-title">변수 역할</div>
+      <table class="var-table">
+        <tr><td>e</td><td>ScriptData 소스 (PV 값 포함)</td></tr>
+        <tr><td>t</td><td>부모 shape 엘리먼트</td></tr>
+        <tr><td>a</td><td>현재 PV 값 (e.value)</td></tr>
+        <tr><td>o</td><td>스타일명 (cp_styleForPV{a}), 이후 GOP 스타일로 재사용</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- RegCntlValve -->
+<div class="fn-card">
+  <div class="fn-header" onclick="toggle(this)">
+    <div class="fn-meta">
+      <div class="fn-title">CDA_RegCntlValve_AlpVal_OnUpdate(e)</div>
+      <div class="fn-desc">조절밸브 개도(%) 표시 및 Open/Close 스타일 결정</div>
+      <div class="badges"><span class="badge b-update">OnUpdate</span><span class="badge b-cda">밸브</span></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="fn-body">
+    <div class="block">
+      <div class="block-title">동작</div>
+      <div class="step"><div class="num nb">1</div><div class="step-text">밸브 개도값 클램핑: <code>UseExtended_RegValve_range</code> ON 이 아니면 0~100% 로 제한</div></div>
+      <div class="step"><div class="num nb">2</div><div class="step-text"><code>IndVal</code> 있으면 value 직접, <code>TxtOP</code> 있으면 <code>Math.round(값)+"%"</code> 표시</div></div>
+      <div class="step"><div class="num nb">3</div><div class="step-text">값 > <code>ClosedValue</code> 이면 <code>cp_styleForOpen</code>, 아니면 <code>cp_styleForClose</code> 스타일 적용</div></div>
+      <div class="step"><div class="num nb">4</div><div class="step-text">PAI 밸브이고 <code>cp_pvsts=0</code> 이면 강제로 <code>RegValve_Bad</code> 스타일</div></div>
+      <div class="step"><div class="num nb">5</div><div class="step-text"><code>PlgIn</code>, <code>PlgOut</code>, <code>PlgOut1</code> 각각 스타일 적용</div></div>
+    </div>
+    <div class="block">
+      <div class="block-title">변수 역할</div>
+      <table class="var-table">
+        <tr><td>t</td><td>부모 shape 엘리먼트</td></tr>
+        <tr><td>e</td><td>밸브 개도값 (재사용: 나중에 Open/Close 스타일명으로 변경)</td></tr>
+        <tr><td>a</td><td>ClosedValue (완전 닫힘 기준값)</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- 3Way RegCntlValve -->
+<div class="fn-card">
+  <div class="fn-header" onclick="toggle(this)">
+    <div class="fn-meta">
+      <div class="fn-title">CDA_3WayRegCntlValve_AlpVal_OnUpdate(e)</div>
+      <div class="fn-desc">3방향 조절밸브 — Divert/Straight/Partial 상태 판별</div>
+      <div class="badges"><span class="badge b-update">OnUpdate</span><span class="badge b-cda">3방향밸브</span></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="fn-body">
+    <div class="block">
+      <div class="block-title">동작</div>
+      <div class="step"><div class="num nb">1</div><div class="step-text">개도값 ≤ DivertMinTreshold → 양쪽 모두 Close 스타일</div></div>
+      <div class="step"><div class="num nb">2</div><div class="step-text">DivertMin < 개도 ≤ StraightMax → Inlet=Close, Outlet=Open (분기)</div></div>
+      <div class="step"><div class="num nb">3</div><div class="step-text">개도 > StraightMax → 양쪽 모두 Open 스타일</div></div>
+      <div class="step"><div class="num nb">4</div><div class="step-text">ValveInlet/Outlet/Outlet1 프로퍼티로 플러그 오브젝트명 결정 (PlgLeft/Right/Middle 기본)</div></div>
+      <div class="step"><div class="num nb">5</div><div class="step-text">PAI 밸브이고 pvsts=0 이면 강제로 <code>3WayCtlValve_Bad</code></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Valve3Way AlpGPV -->
+<div class="fn-card">
+  <div class="fn-header" onclick="toggle(this)">
+    <div class="fn-meta">
+      <div class="fn-title">CDA_Valve3Way_AlpGPV_OnUpdate(e)</div>
+      <div class="fn-desc">3방향 On/Off 밸브 — PV 값 기반 스타일 (조절밸브와 다름)</div>
+      <div class="badges"><span class="badge b-update">OnUpdate</span><span class="badge b-cda">3방향밸브</span></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="fn-body">
+    <div class="block">
+      <div class="block-title">동작</div>
+      <div class="step"><div class="num nb">1</div><div class="step-text">PV 값으로 <code>cp_styleForPV{값}</code> 스타일명 결정</div></div>
+      <div class="step"><div class="num nb">2</div><div class="step-text">ValveInlet/Outlet/Outlet1 프로퍼티로 각 플러그명 결정</div></div>
+      <div class="step"><div class="num nb">3</div><div class="step-text">Inlet: <code>PlgIn_</code>, Outlet: <code>PlgOut_</code>, Outlet1: <code>PlgOut1_</code> 스타일 적용</div></div>
+      <div class="step"><div class="num nb">4</div><div class="step-text">PV == cp_BadPVState 이면 TxtBad_Bad</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Device3States -->
+<div class="fn-card">
+  <div class="fn-header" onclick="toggle(this)">
+    <div class="fn-meta">
+      <div class="fn-title">CDA_Device3States_AlpGPV_OnUpdate(e)</div>
+      <div class="fn-desc">3상태 장치 (모터 등) — PV 값으로 OvlBody/PlgBody/RecBody 동시 업데이트</div>
+      <div class="badges"><span class="badge b-update">OnUpdate</span><span class="badge b-cda">장치</span></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="fn-body">
+    <div class="block">
+      <div class="block-title">동작</div>
+      <div class="step"><div class="num nb">1</div><div class="step-text">PV 값 → <code>cp_styleForPV{값}</code> 스타일명 결정</div></div>
+      <div class="step"><div class="num nb">2</div><div class="step-text"><code>OvlBody</code>, <code>PlgBody</code>, <code>RecBody</code> 모두 동일 스타일 적용</div></div>
+      <div class="step"><div class="num nb">3</div><div class="step-text">PV == cp_BadPVState → TxtBad_Bad</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- MOV AlpGPV -->
+<div class="fn-card">
+  <div class="fn-header" onclick="toggle(this)">
+    <div class="fn-meta">
+      <div class="fn-title">CDA_MOV_AlpGPV_OnUpdate(e)</div>
+      <div class="fn-desc">MOV (Motor Operated Valve) — PlgIn/PlgOut + WdgC GOP 상태</div>
+      <div class="badges"><span class="badge b-update">OnUpdate</span><span class="badge b-cda">MOV</span></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="fn-body">
+    <div class="block">
+      <div class="block-title">동작</div>
+      <div class="step"><div class="num nb">1</div><div class="step-text">PV 값으로 PlgIn/PlgOut 스타일 결정</div></div>
+      <div class="step"><div class="num nb">2</div><div class="step-text">cp_BadPVState 비교 → TxtBad 스타일</div></div>
+      <div class="step"><div class="num nb">3</div><div class="step-text"><code>cp_gop</code> 있으면 GOP 값으로 WdgC(웨지) 스타일 별도 업데이트</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- MOVInd -->
+<div class="fn-card">
+  <div class="fn-header" onclick="toggle(this)">
+    <div class="fn-meta">
+      <div class="fn-title">CDA_MOVInd_AlpPV_OnUpdate(e)</div>
+      <div class="fn-desc">MOV 개도 인디케이터 — IndVal 또는 TxtOP에 % 표시</div>
+      <div class="badges"><span class="badge b-update">OnUpdate</span><span class="badge b-cda">MOV</span></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="fn-body">
+    <div class="block">
+      <div class="block-title">동작</div>
+      <div class="step"><div class="num nb">1</div><div class="step-text">값 유효성: isNumeric 아니거나 >100이면 100, <0이면 0으로 클램핑</div></div>
+      <div class="step"><div class="num nb">2</div><div class="step-text">IndVal 있으면 value 직접 대입, TxtOP 있으면 <code>Math.round(값)+"%"</code></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Switch -->
+<div class="fn-card">
+  <div class="fn-header" onclick="toggle(this)">
+    <div class="fn-meta">
+      <div class="fn-title">CDA_Switch_AlpGPV_OnUpdate(e)</div>
+      <div class="fn-desc">스위치 — PV 값으로 LinSw0/LinSw1 스타일 동시 업데이트</div>
+      <div class="badges"><span class="badge b-update">OnUpdate</span><span class="badge b-cda">스위치</span></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="fn-body">
+    <div class="block">
+      <div class="block-title">동작</div>
+      <div class="step"><div class="num nb">1</div><div class="step-text">PV 값 → <code>cp_styleForPV{값}</code> 스타일명</div></div>
+      <div class="step"><div class="num nb">2</div><div class="step-text"><code>LinSw0.styleClass = "LinSw0_" + style</code>, <code>LinSw1.styleClass = "LinSw1_" + style</code></div></div>
+      <div class="step"><div class="num nb">3</div><div class="step-text">BadPVState 비교 → TxtBad 스타일</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Switch3P -->
+<div class="fn-card">
+  <div class="fn-header" onclick="toggle(this)">
+    <div class="fn-meta">
+      <div class="fn-title">CDA_Switch3P_AlpPAR_OnUpdate(e)</div>
+      <div class="fn-desc">3위치 스위치 — 위치(TL/TR/BL/BR/H/V) 기반으로 폴리곤 스타일 변경</div>
+      <div class="badges"><span class="badge b-update">OnUpdate</span><span class="badge b-cda">스위치</span></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="fn-body">
+    <div class="block">
+      <div class="block-title">위치 코드 → 스타일 매핑</div>
+      <table class="var-table">
+        <tr><td>TL/LT</td><td>PolTL = ON</td><td style="width:50px">TR/RT</td><td>PolTR = ON</td></tr>
+        <tr><td>BL/LB</td><td>PolBL = ON</td><td>BR/RB</td><td>PolBR = ON</td></tr>
+        <tr><td>H/LR/RL</td><td>LinH = ON</td><td>V/TB/BT</td><td>LinV = ON</td></tr>
+        <tr><td>TLBR</td><td>PolTL + PolBR = ON</td><td>TRBL</td><td>PolTR + PolBL = ON</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- DigState -->
+<div class="fn-card">
+  <div class="fn-header" onclick="toggle(this)">
+    <div class="fn-meta">
+      <div class="fn-title">CDA_DigState_AlpPV_OnUpdate(e) / CDA_DigStateCText / CDA_DigStateCColor</div>
+      <div class="fn-desc">디지털 상태 표시 (3가지 방식)</div>
+      <div class="badges"><span class="badge b-update">OnUpdate</span><span class="badge b-cda">디지털</span></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="fn-body">
+    <div class="block">
+      <div class="block-title">3가지 변형</div>
+      <div class="step"><div class="num nb">1</div><div class="step-text"><code>CDA_DigState_AlpPV</code>: breakpointvalueenum 기반 → ScConAlpPV 스타일 변경 (숫자 표시)</div></div>
+      <div class="step"><div class="num nb">2</div><div class="step-text"><code>CDA_DigStateCText_AlpPV</code>: value 기반 → TxtPV에 <code>cp_TextForPV{값}</code> 텍스트 표시 + 스타일, BAD 품질이면 "--------" 표시</div></div>
+      <div class="step"><div class="num nb">3</div><div class="step-text"><code>CDA_DigStateCColor_AlpPV</code>: value 기반 → RecPV 스타일 변경 (색상 표시)</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ExecState -->
+<div class="fn-card">
+  <div class="fn-header" onclick="toggle(this)">
+    <div class="fn-meta">
+      <div class="fn-title">CDA_ExecState_Alp_OnUpdate(e)</div>
+      <div class="fn-desc">실행 상태(OnScan/OffScan) LinExecState 스타일 업데이트</div>
+      <div class="badges"><span class="badge b-update">OnUpdate</span><span class="badge b-cda">ExecState</span></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="fn-body">
+    <div class="block">
+      <div class="block-title">동작</div>
+      <div class="step"><div class="num nb">1</div><div class="step-text"><code>cp_execstate</code> 파라미터 없거나 NULL이면 종료</div></div>
+      <div class="step"><div class="num nb">2</div><div class="step-text">값 = 1 → <code>LinExecState_OnScan_Active</code></div></div>
+      <div class="step"><div class="num nb">3</div><div class="step-text">값 ≠ 1 → <code>LinExecState_OffScan_InActive</code></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Graph Error -->
+<div class="fn-card">
+  <div class="fn-header" onclick="toggle(this)">
+    <div class="fn-meta">
+      <div class="fn-title">CDA_Graph_AlpError_OnUpdate(e)</div>
+      <div class="fn-desc">데이터 품질 표시 — TxtError 스타일 (Good/InError)</div>
+      <div class="badges"><span class="badge b-update">OnUpdate</span><span class="badge b-cda">품질</span></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="fn-body">
+    <div class="block">
+      <div class="block-title">동작</div>
+      <div class="step"><div class="num nb">1</div><div class="step-text">품질 & QUALITY_GOOD == QUALITY_GOOD → <code>TxtError_NoError</code></div></div>
+      <div class="step"><div class="num nb">2</div><div class="step-text">아니면 → <code>TxtError_InError</code></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Interlock -->
+<div class="fn-card">
+  <div class="fn-header" onclick="toggle(this)">
+    <div class="fn-meta">
+      <div class="fn-title">CDA_Interlock_OnUpdate(e) / CDA_Interlock_OnClick</div>
+      <div class="fn-desc">인터록 상태 표시 및 클릭 시 페이스플레이트 팝업</div>
+      <div class="badges"><span class="badge b-update">OnUpdate</span><span class="badge b-click">OnClick</span><span class="badge b-cda">인터록</span></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="fn-body">
+    <div class="block">
+      <div class="block-title">OnUpdate 동작</div>
+      <div class="step"><div class="num nb">1</div><div class="step-text">값 = 1 → <code>PlgInterLock_Active</code>, 아니면 <code>PlgInterLock_Inactive</code></div></div>
+      <div class="step"><div class="num nb">2</div><div class="step-text"><code>cp_bypass</code> 있으면: bypass=1 → <code>LinBypass_Active</code></div></div>
+      <div class="step"><div class="num nb">3</div><div class="step-text">finalbypassperm=1 AND finalbypreq≠"No_CMD" → <code>LinOutBypass_Active</code></div></div>
+    </div>
+    <div class="block">
+      <div class="block-title">OnClick 동작</div>
+      <div class="step"><div class="num nb">1</div><div class="step-text">FaceplateFile + CurrentPoint + InterlockName + ColorSet 파라미터 조합</div></div>
+      <div class="step"><div class="num nb">2</div><div class="step-text">AllowSimultaneousFP=0이면 기존 팝업 닫기</div></div>
+      <div class="step"><div class="num nb">3</div><div class="step-text"><code>HDXPopupBehavior.createPopupWindow()</code> 호출</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- CEXXX -->
+<div class="fn-card">
+  <div class="fn-header" onclick="toggle(this)">
+    <div class="fn-meta">
+      <div class="fn-title">CDA_CEXXX_AlpPV_OnUpdate(e) / CDA_CEXXX_Click</div>
+      <div class="fn-desc">CE(Cause Effect) 매트릭스 셀 상태 + 알람 연동</div>
+      <div class="badges"><span class="badge b-update">OnUpdate</span><span class="badge b-click">OnClick</span><span class="badge b-cda">CE매트릭스</span></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="fn-body">
+    <div class="block">
+      <div class="block-title">OnUpdate 동작</div>
+      <div class="step"><div class="num nb">1</div><div class="step-text"><code>cp_pv</code> → <code>cp_styleForPV{값}</code> 스타일명</div></div>
+      <div class="step"><div class="num nb">2</div><div class="step-text"><code>RecPV</code>, <code>TxtCText</code>, <code>TxtPName</code> 동일 스타일 적용</div></div>
+      <div class="step"><div class="num nb">3</div><div class="step-text"><code>cp_BlockAlarm</code>=1 이면 <code>RecPV.alarm</code> 에 알람값 연결</div></div>
+    </div>
+    <div class="block">
+      <div class="block-title">Click 동작</div>
+      <div class="step"><div class="num nb">1</div><div class="step-text"><code>Page.ESD_matrix</code> 어트리뷰트 있으면 해당 매트릭스의 <code>RecTarg.click()</code> 호출</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Louvers -->
+<div class="fn-card">
+  <div class="fn-header" onclick="toggle(this)">
+    <div class="fn-meta">
+      <div class="fn-title">CDA_Louvers_AlpGPV_OnUpdate(e)</div>
+      <div class="fn-desc">루버(Louver) — LnClose/LnOpen/LvrInbet/LvrBody + GOP(LvrMFold) 스타일</div>
+      <div class="badges"><span class="badge b-update">OnUpdate</span><span class="badge b-cda">루버</span></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="fn-body">
+    <div class="block">
+      <div class="block-title">동작</div>
+      <div class="step"><div class="num nb">1</div><div class="step-text">PV 값 → 스타일명 결정 → LnClose, LnOpen, LvrInbet, LvrBody 각각 적용</div></div>
+      <div class="step"><div class="num nb">2</div><div class="step-text">BadPVState 비교 → TxtBad</div></div>
+      <div class="step"><div class="num nb">3</div><div class="step-text">cp_gop 있으면 GOP 값으로 LvrMFold 별도 업데이트</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- MOFan -->
+<div class="fn-card">
+  <div class="fn-header" onclick="toggle(this)">
+    <div class="fn-meta">
+      <div class="fn-title">CDA_MOFan_AlpGPV_OnUpdate(e)</div>
+      <div class="fn-desc">모터팬 — OvlBody + FanMotor(GOP) 스타일 업데이트</div>
+      <div class="badges"><span class="badge b-update">OnUpdate</span><span class="badge b-cda">팬/모터</span></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="fn-body">
+    <div class="block">
+      <div class="block-title">동작</div>
+      <div class="step"><div class="num nb">1</div><div class="step-text">PV 값 → OvlBody 스타일 적용</div></div>
+      <div class="step"><div class="num nb">2</div><div class="step-text">BadPVState → TxtBad</div></div>
+      <div class="step"><div class="num nb">3</div><div class="step-text">cp_gop 있으면 GOP 값으로 FanMotor 스타일 별도 적용</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- PermIntlk -->
+<div class="fn-card">
+  <div class="fn-header" onclick="toggle(this)">
+    <div class="fn-meta">
+      <div class="fn-title">CDA_PermIntlk_OvrdIntlk_SafetyIntlk_Bypass_Modeattr_AlpPV_OnUpdate(e)</div>
+      <div class="fn-desc">Permissive/Override/Safety 인터록 + Bypass + ModeAttr 일괄 업데이트</div>
+      <div class="badges"><span class="badge b-update">OnUpdate</span><span class="badge b-cda">인터록복합</span></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="fn-body">
+    <div class="block">
+      <div class="block-title">동작 순서</div>
+      <div class="step"><div class="num nb">1</div><div class="step-text"><code>cp_permissive0~2</code> 합산 → TxtPI (퍼미시브 합 &lt; 3이면 State1, 아니면 State0)</div></div>
+      <div class="step"><div class="num nb">2</div><div class="step-text"><code>cp_override0~2</code> 합산 → TxtOI (합계값 상태)</div></div>
+      <div class="step"><div class="num nb">3</div><div class="step-text"><code>cp_safety</code> → TxtSI</div></div>
+      <div class="step"><div class="num nb">4</div><div class="step-text"><code>cp_bypass</code> → TxtByp</div></div>
+      <div class="step"><div class="num nb">5</div><div class="step-text"><code>cp_modeAttr</code>=1 → TxtModattr.value="M", =2 → "P"</div></div>
+      <div class="step"><div class="num nb">6</div><div class="step-text"><code>cp_nmodeAttr</code>와 비교 → 정상모드면 Nrml_State1, 아니면 State1 스타일</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- WindSock -->
+<div class="fn-card">
+  <div class="fn-header" onclick="toggle(this)">
+    <div class="fn-meta">
+      <div class="fn-title">CDA_WindSock_AlpPV_OnUpdate(e) / CDA_WinSock_AlpPVFormat_OnUpdate</div>
+      <div class="fn-desc">풍향계(WindSock) — 방향 회전 + 방향/온도/속도 포맷 설정</div>
+      <div class="badges"><span class="badge b-update">OnUpdate</span><span class="badge b-cda">WindSock</span></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="fn-body">
+    <div class="block">
+      <div class="block-title">WindSock OnUpdate 동작</div>
+      <div class="step"><div class="num nb">1</div><div class="step-text">PV 값 + <code>cp_AngleOffset</code> 합산 → <code>ArrD.rotation</code> 에 대입 (화살표 회전)</div></div>
+      <div class="step"><div class="num nb">2</div><div class="step-text">유효성 체크 (isNaN 방지) + visibility hidden→inherit 트릭으로 회전 적용</div></div>
+    </div>
+    <div class="block">
+      <div class="block-title">PVFormat OnUpdate 동작 (방향/온도/속도 3개 포맷)</div>
+      <div class="step"><div class="num nb">1</div><div class="step-text"><code>cp_PVFormat1</code> → ScConAlpPV (방향) 포맷</div></div>
+      <div class="step"><div class="num nb">2</div><div class="step-text"><code>cp_PVFormat2</code> → ConAlpT (온도) 포맷</div></div>
+      <div class="step"><div class="num nb">3</div><div class="step-text"><code>cp_PVFormat3</code> → ConAlpS (속도) 포맷</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Procop 계열 -->
+<div class="fn-card">
+  <div class="fn-header" onclick="toggle(this)">
+    <div class="fn-meta">
+      <div class="fn-title">CDA_Procop_Alp_OnUpdate / ProcopStep / ProcopPhase / ProcopTrans / ProcopInstr</div>
+      <div class="fn-desc">프로세스 오퍼레이션 시퀀스 상태 표시 (Operation/Step/Phase/Transition/Instruction)</div>
+      <div class="badges"><span class="badge b-update">OnUpdate</span><span class="badge b-cda">ProcOps</span><span class="badge b-calc">복잡</span></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="fn-body">
+    <div class="block">
+      <div class="block-title">seqState 값 의미 (공통)</div>
+      <table class="var-table">
+        <tr><td>1</td><td>Inactive / Idle</td><td style="width:30px">2</td><td>Error / Bad Quality</td></tr>
+        <tr><td>3</td><td>Running / Active</td><td>4</td><td>Holding</td></tr>
+        <tr><td>5</td><td>Interrupting</td><td>6</td><td>Stopping</td></tr>
+        <tr><td>7</td><td>Aborting</td><td>8</td><td>Stopped</td></tr>
+        <tr><td>9</td><td>Manual</td><td>10</td><td>Held</td></tr>
+        <tr><td>11</td><td>Semi-Auto</td><td>12</td><td>Complete</td></tr>
+      </table>
+    </div>
+    <div class="block">
+      <div class="block-title">seqExecSts 값 의미</div>
+      <table class="var-table">
+        <tr><td>1</td><td>정상 실행중</td><td style="width:30px">2</td><td>InstructPend (지시 대기)</td></tr>
+        <tr><td>3</td><td>execsts 2/8</td><td>4</td><td>execsts 3/9</td></tr>
+        <tr><td>5</td><td>execsts 5/11</td><td>6</td><td>execsts 4/10</td></tr>
+      </table>
+    </div>
+    <div class="block">
+      <div class="block-title">PlgFrame 스타일</div>
+      <div class="step"><div class="num ng">1</div><div class="step-text"><code>ProcFrame</code> — 기본 (비활성)</div></div>
+      <div class="step"><div class="num ng">2</div><div class="step-text"><code>ProcFrame_Running</code> — 실행 중</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ProcOpsCommand Cbo -->
+<div class="fn-card">
+  <div class="fn-header" onclick="toggle(this)">
+    <div class="fn-meta">
+      <div class="fn-title">CDA_ProcOpsCommand_Cbo_OnMouseDown(e)</div>
+      <div class="fn-desc">ProcOps 명령 드롭다운 — 현재 상태에 따라 사용 가능한 명령 목록 동적 생성</div>
+      <div class="badges"><span class="badge b-click">OnMouseDown</span><span class="badge b-cda">ProcOps</span></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="fn-body">
+    <div class="block">
+      <div class="block-title">상태별 사용 가능 명령 (AUTO 모드)</div>
+      <table class="var-table">
+        <tr><td>Inactive</td><td>Active</td></tr>
+        <tr><td>Idle</td><td>Start, Inactive</td></tr>
+        <tr><td>Running</td><td>Hold, Abort, Stop(선택), Interrupt</td></tr>
+        <tr><td>Complete</td><td>Reset</td></tr>
+        <tr><td>Held</td><td>Restart, Abort, Stop(선택)</td></tr>
+        <tr><td>Stopped</td><td>Hold, Abort, Reset</td></tr>
+        <tr><td>Aborted</td><td>Reset</td></tr>
+        <tr><td>Starting</td><td>Abort</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<!-- ===================== PMD ===================== -->
+<div id="tab-pmd" class="section">
+<div class="group-header">PMD_ — Panel Master Display <span class="group-count">(패널 마스터 전용 추가 기능)</span></div>
+
+<div class="fn-card">
+  <div class="fn-header" onclick="toggle(this)">
+    <div class="fn-meta">
+      <div class="fn-title">PMD_CDA_Bar_OnUpdate(e)</div>
+      <div class="fn-desc">PMD 전용 바 그래프 — CDA와 달리 TxtError 유무에 따라 pixelWidth 조정 포함</div>
+      <div class="badges"><span class="badge b-update">OnUpdate</span><span class="badge b-pmd">PMD</span></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="fn-body">
+    <div class="block">
+      <div class="block-title">CDA_Bar와 차이점</div>
+      <div class="step"><div class="num nb">1</div><div class="step-text">최초 업데이트 시 <code>FirstUpdate</code> 어트리뷰트 확인 → ScTxtSelectBox 크기 조정</div></div>
+      <div class="step"><div class="num nb">2</div><div class="step-text">품질 BAD이면 <code>TxtError</code> 없는 경우 <code>IndPV.value = NaN</code></div></div>
+      <div class="step"><div class="num nb">3</div><div class="step-text"><code>cp_UpperLimit / cp_LowerLimit</code> 있으면 데이터에서 직접 범위 읽기</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="fn-card">
+  <div class="fn-header" onclick="toggle(this)">
+    <div class="fn-meta">
+      <div class="fn-title">PMD_CDA_NumericalEntry_OnClick(e)</div>
+      <div class="fn-desc">수치 입력 버튼 클릭 — 범위 확인 후 Callout 표시</div>
+      <div class="badges"><span class="badge b-click">OnClick</span><span class="badge b-pmd">PMD</span></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="fn-body">
+    <div class="block">
+      <div class="block-title">동작 순서</div>
+      <div class="step"><div class="num nb">1</div><div class="step-text">현재 값이 숫자가 아니면 "Value is not a number" callout</div></div>
+      <div class="step"><div class="num nb">2</div><div class="step-text">품질 BAD이면 "Value is with Bad quality" callout</div></div>
+      <div class="step"><div class="num nb">3</div><div class="step-text">WrongConf=true이면 "Shape is incorrectly configured" callout</div></div>
+      <div class="step"><div class="num nb">4</div><div class="step-text">Const 한계 있으면: 범위 유효성 확인 → callout에 "[min - max]" 표시</div></div>
+      <div class="step"><div class="num nb">5</div><div class="step-text">Param 한계 있으면: 데이터에서 실시간 한계 읽어 callout 표시</div></div>
+      <div class="step"><div class="num nb">6</div><div class="step-text">UpperLimit/LowerLimit 어트리뷰트에 저장 → <code>Page_OnCalloutResponse</code> 에서 검증에 사용</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="fn-card">
+  <div class="fn-header" onclick="toggle(this)">
+    <div class="fn-meta">
+      <div class="fn-title">PMD_CDA_BinaryButton_OnClick(e) / OnDataChange</div>
+      <div class="fn-desc">바이너리 버튼 — 현재값 0→1, 1→0 반전 후 확인 callout</div>
+      <div class="badges"><span class="badge b-click">OnClick</span><span class="badge b-update">OnDataChange</span><span class="badge b-pmd">PMD</span></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="fn-body">
+    <div class="block">
+      <div class="block-title">OnClick 동작</div>
+      <div class="step"><div class="num nb">1</div><div class="step-text">cp_Signal 현재값 읽기 (0 또는 1) → 반전값 결정</div></div>
+      <div class="step"><div class="num nb">2</div><div class="step-text">반전값에 해당하는 <code>cp_ValueForSignal{N}</code> 읽기</div></div>
+      <div class="step"><div class="num nb">3</div><div class="step-text"><code>cp_ConfTxtSignal{N}</code> 확인 메시지로 callout 표시</div></div>
+      <div class="step"><div class="num nb">4</div><div class="step-text">사용자 Y 응답 시 <code>setDataValueWithSecurityLevel(WriteValue)</code></div></div>
+    </div>
+    <div class="block">
+      <div class="block-title">OnDataChange 동작</div>
+      <div class="step"><div class="num nb">1</div><div class="step-text">cp_Signal 품질 확인 → TxtError 스타일 업데이트</div></div>
+      <div class="step"><div class="num nb">2</div><div class="step-text">Signal 값에 따라 <code>cp_StyleForSignal{0/1}</code> 스타일 적용</div></div>
+      <div class="step"><div class="num nb">3</div><div class="step-text">버튼 텍스트: <code>cp_Signal0Text / cp_Signal1Text</code> 업데이트</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="fn-card">
+  <div class="fn-header" onclick="toggle(this)">
+    <div class="fn-meta">
+      <div class="fn-title">PMD_CDA_Toggle_OnClick(e) / OnDataChange / OnShapeLoad</div>
+      <div class="fn-desc">토글 버튼 — 소스값 읽어 목적지에 쓰기 (선택적 확인)</div>
+      <div class="badges"><span class="badge b-click">OnClick</span><span class="badge b-pmd">PMD</span></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="fn-body">
+    <div class="block">
+      <div class="block-title">OnClick 동작</div>
+      <div class="step"><div class="num nb">1</div><div class="step-text">cp_SourceConst 있으면 상수 사용, 없으면 tagnameSource.cp_SourceParam 읽기</div></div>
+      <div class="step"><div class="num nb">2</div><div class="step-text">목적지 현재값 하위비트 → 0이면 Source0, 1이면 Source1 결정</div></div>
+      <div class="step"><div class="num nb">3</div><div class="step-text">cp_Confirm = "no/off/빈값" 이면 즉시 쓰기, 아니면 callout 확인 후 쓰기</div></div>
+    </div>
+    <div class="block">
+      <div class="block-title">OnShapeLoad 동작</div>
+      <div class="step"><div class="num nb">1</div><div class="step-text">cp_Label 있으면 버튼 텍스트 설정</div></div>
+      <div class="step"><div class="num nb">2</div><div class="step-text">없으면 Symbol 스타일로 CSS 심볼 표시</div></div>
+      <div class="step"><div class="num nb">3</div><div class="step-text">빈 값이면 Transparent 스타일</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="fn-card">
+  <div class="fn-header" onclick="toggle(this)">
+    <div class="fn-meta">
+      <div class="fn-title">PMD_SignalButton_OnMouseDown / OnMouseUp / OnMouseLeave</div>
+      <div class="fn-desc">신호 버튼 — 누르는 동안 값 1 유지, 떼면 0 (모멘터리)</div>
+      <div class="badges"><span class="badge b-click">마우스이벤트</span><span class="badge b-pmd">PMD</span></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="fn-body">
+    <div class="block">
+      <div class="block-title">동작</div>
+      <div class="step"><div class="num nb">1</div><div class="step-text">MouseDown: cp_Signal = 1, 버튼 스타일 BtnDown, 텍스트 cp_TextForBtnDown</div></div>
+      <div class="step"><div class="num nb">2</div><div class="step-text">MouseUp/MouseLeave: cp_Signal = 0, 스타일 BtnUp 복귀, 텍스트 복원</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="fn-card">
+  <div class="fn-header" onclick="toggle(this)">
+    <div class="fn-meta">
+      <div class="fn-title">PMD_CDA_AlarmStatus_OnUpdate(e)</div>
+      <div class="fn-desc">알람 상태 텍스트 — UpperAlarm/Warning/LowerWarning/Alarm 비교 후 "U"/"L" 표시</div>
+      <div class="badges"><span class="badge b-update">OnUpdate</span><span class="badge b-pmd">PMD</span></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="fn-body">
+    <div class="block">
+      <div class="block-title">상태 결정 로직</div>
+      <div class="step"><div class="num nb">1</div><div class="step-text">cp_Value 있으면 직접 비교, 없으면 cp_UpperAlarm/Warning/LowerWarning/Alarm 데이터에서 읽기</div></div>
+      <div class="step"><div class="num nb">2</div><div class="step-text">UpperAlarm 또는 LowerAlarm 초과 → i="Alarm", 텍스트 "U"/"L"</div></div>
+      <div class="step"><div class="num nb">3</div><div class="step-text">Warning 범위 → i="Warning"</div></div>
+      <div class="step"><div class="num nb">4</div><div class="step-text">정상 → i="NotActive"</div></div>
+      <div class="step"><div class="num nb">5</div><div class="step-text"><code>cp_StyleFor{상태}</code> 스타일 적용</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="fn-card">
+  <div class="fn-header" onclick="toggle(this)">
+    <div class="fn-meta">
+      <div class="fn-title">PMD_CDA_DigEntry_OnClick / PMD_CDA_TextEntry_OnClick</div>
+      <div class="fn-desc">디지털 입력(0↔1 반전 확인) / 텍스트 입력 callout 표시</div>
+      <div class="badges"><span class="badge b-click">OnClick</span><span class="badge b-pmd">PMD</span></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="fn-body">
+    <div class="block">
+      <div class="block-title">DigEntry</div>
+      <div class="step"><div class="num nb">1</div><div class="step-text">tagname/cp_Value 설정 없으면 "Shape is not configured" callout</div></div>
+      <div class="step"><div class="num nb">2</div><div class="step-text">현재값 0이면 1로, 1이면 0으로 전환 텍스트와 함께 확인 callout 표시</div></div>
+    </div>
+    <div class="block">
+      <div class="block-title">TextEntry</div>
+      <div class="step"><div class="num nb">1</div><div class="step-text">cp_Characters 있으면 팁에 "(Up to N characters)" 추가</div></div>
+      <div class="step"><div class="num nb">2</div><div class="step-text">callout 표시 → 응답에서 길이 확인 후 cp_Value 쓰기</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="fn-card">
+  <div class="fn-header" onclick="toggle(this)">
+    <div class="fn-meta">
+      <div class="fn-title">PMD_All_BlinkRect_OnUpdate(e)</div>
+      <div class="fn-desc">점멸 사각형 — tagname2.cp_Control 색상 배열 인덱스로 fillColor 동적 변경</div>
+      <div class="badges"><span class="badge b-update">OnUpdate</span><span class="badge b-pmd">PMD</span></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="fn-body">
+    <div class="block">
+      <div class="block-title">동작</div>
+      <div class="step"><div class="num nb">1</div><div class="step-text">최초 업데이트: RecBG/RecFG 기본 스타일 설정</div></div>
+      <div class="step"><div class="num nb">2</div><div class="step-text">PV 하위비트 0→Blink0 스타일, 1→Blink1 스타일</div></div>
+      <div class="step"><div class="num nb">3</div><div class="step-text">tagname2.cp_Control 있으면: CSS의 ColorIndex 속성에서 SARR 색상 배열 파싱 → 인덱스로 fillColor 직접 설정</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="fn-card">
+  <div class="fn-header" onclick="toggle(this)">
+    <div class="fn-meta">
+      <div class="fn-title">PMD_Combobox_OnUpdate(e) / OnChange</div>
+      <div class="fn-desc">콤보박스 — SARR 형식 문자열 파싱하여 항목 채우기 + 선택값 연동</div>
+      <div class="badges"><span class="badge b-update">OnUpdate</span><span class="badge b-pmd">PMD</span></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="fn-body">
+    <div class="block">
+      <div class="block-title">동작</div>
+      <div class="step"><div class="num nb">1</div><div class="step-text">최초(count=0): cp_ItemsConst 또는 cp_ItemsParam 에서 SARR 형식 파싱 → addString()으로 항목 추가</div></div>
+      <div class="step"><div class="num nb">2</div><div class="step-text">cp_SelectedItem 값으로 현재 선택 표시 (1-based 인덱스)</div></div>
+      <div class="step"><div class="num nb">3</div><div class="step-text">OnChange: selectedIndex+1 을 cp_SelectedItem 에 쓰기</div></div>
+    </div>
+    <div class="block">
+      <div class="block-title">SARR 형식</div>
+      <div class="step"><div class="num na">예</div><div class="step-text"><code>|항목1|항목2|항목3</code> → 구분자 "|" + 값들 (첫 글자가 구분자)</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="fn-card">
+  <div class="fn-header" onclick="toggle(this)">
+    <div class="fn-meta">
+      <div class="fn-title">PMD_CDA_Motor_OnUpdate(e) / PMD_CDA_2Motor_OnUpdate</div>
+      <div class="fn-desc">모터 상태 표시 (단일/2방향)</div>
+      <div class="badges"><span class="badge b-update">OnUpdate</span><span class="badge b-pmd">PMD</span></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="fn-body">
+    <div class="block">
+      <div class="block-title">단일 모터</div>
+      <div class="step"><div class="num nb">1</div><div class="step-text">PV 하위비트 1 → "Run" 스타일, 0 → "Stop" 스타일</div></div>
+      <div class="step"><div class="num nb">2</div><div class="step-text">OvlBody, PlgBody, RecBody 모두 동일 스타일 적용</div></div>
+    </div>
+    <div class="block">
+      <div class="block-title">2방향 모터</div>
+      <div class="step"><div class="num nb">1</div><div class="step-text">PV=1, cp_Run2=0 → "Run1", PV=0, Run2=1 → "Run2", 둘다 0 → "Stop", 둘다 1 → "Bad"</div></div>
+      <div class="step"><div class="num nb">2</div><div class="step-text">Txt2Way, Txt2Speed 텍스트도 스타일 + symbol-text 갱신</div></div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<!-- ===================== HPM ===================== -->
+<div id="tab-hpm" class="section">
+<div class="group-header">HPM_ — High Performance Manager <span class="group-count">(HPM 컨트롤러 전용 함수)</span></div>
+<div class="fn-card">
+  <div class="fn-header" onclick="toggle(this)">
+    <div class="fn-meta">
+      <div class="fn-title">HPM_ 함수군 개요</div>
+      <div class="fn-desc">CDA_ 와 거의 동일한 구조이나 HPM 컨트롤러 파라미터 차이 반영</div>
+      <div class="badges"><span class="badge b-hpm">HPM</span></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="fn-body">
+    <div class="block">
+      <div class="block-title">CDA 대비 주요 차이점</div>
+      <table class="var-table">
+        <tr><td>ExecState</td><td>cp_ptexecst (CDA는 cp_execstate)</td></tr>
+        <tr><td>RegCntl Mode</td><td>cp_nmodeAttr 비교 기준: 3!=s (CDA는 0!=s)</td></tr>
+        <tr><td>modeAttr 표시</td><td>0=M, 1=P (CDA는 1=M, 2=P)</td></tr>
+        <tr><td>RegCtlValves BadCtlFl</td><td>0 < a → Bad (CDA는 1 == a)</td></tr>
+        <tr><td>PvSts BAD 판단</td><td>isNaN이면 "BAD" 문자열 비교, 숫자면 1 < a</td></tr>
+        <tr><td>OnOffValves GOP</td><td>GOP=2 → 4로 변환 후 스타일 (CDA에 없음)</td></tr>
+        <tr><td>MultExecState</td><td>여러 ExecState 라인 동시 처리 (HPM 전용)</td></tr>
+      </table>
+    </div>
+    <div class="block">
+      <div class="block-title">HPM 전용 함수</div>
+      <div class="step"><div class="num nb">1</div><div class="step-text"><code>HPM_UZ_MultExecState_Alp_OnUpdate(e, t)</code> — t개의 LinExecState 동시 처리</div></div>
+      <div class="step"><div class="num nb">2</div><div class="step-text"><code>HPM_UZ_MultGraphAlpError_OnUpdate(e, t)</code> — t개 태그 품질 검사</div></div>
+      <div class="step"><div class="num nb">3</div><div class="step-text"><code>HPM_FG_MultExecState_Alp_OnUpdate</code> — 화재/가스 다중 ExecState</div></div>
+      <div class="step"><div class="num nb">4</div><div class="step-text"><code>HPM_Totalizer_TVDEV_OnUpdate</code> — 적산계 목표값 편차 표시 (최대 2개 레벨)</div></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ===================== HG ===================== -->
+<div id="tab-hg" class="section">
+<div class="group-header">HG_ — Profit Loop / Honeywell Generic <span class="group-count">(HG 고급 제어 장치용)</span></div>
+<div class="fn-card">
+  <div class="fn-header" onclick="toggle(this)">
+    <div class="fn-meta">
+      <div class="fn-title">HG_ 함수군 개요</div>
+      <div class="fn-desc">CDA/HPM과 동일 구조, HG 파라미터 체계 반영</div>
+      <div class="badges"><span class="badge b-hg">HG</span></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="fn-body">
+    <div class="block">
+      <div class="block-title">HG 주요 차이점</div>
+      <table class="var-table">
+        <tr><td>알람 우선순위</td><td>문자열: "LOW", "HIGH", "EMERGNCY"(→URGENT 변환)</td></tr>
+        <tr><td>DevBar 범위</td><td>cp_range 기본값 = pveuhi-pveulo의 10% (CDA는 10%)</td></tr>
+        <tr><td>RegCtlValves PvSts</td><td>1 < a → Bad (CDA는 0 == a)</td></tr>
+        <tr><td>Numeric 포맷</td><td>SD 모드 추가 (tagname에서 실시간 읽기)</td></tr>
+        <tr><td>Procop</td><td>cp_procmod 기반 상태 결정 (CDA Procop과 다름)</td></tr>
+        <tr><td>CEXXX</td><td>RecPV.alarm = e.alarm 항상 연결 (CDA는 BlockAlarm=1일 때만)</td></tr>
+      </table>
+    </div>
+    <div class="block">
+      <div class="block-title">HG 전용 함수</div>
+      <div class="step"><div class="num nb">1</div><div class="step-text"><code>HG_Numeric_AlpPVFormat_OnUpdate(e, t)</code> — t="SD" 이면 데이터에서 실시간 포맷 읽기</div></div>
+      <div class="step"><div class="num nb">2</div><div class="step-text"><code>HG_FG_GasDetector_AlpPv_OnUpdate(e, t)</code> — 다중 Gas Detector 처리</div></div>
+      <div class="step"><div class="num nb">3</div><div class="step-text"><code>HG_FG_MultGraphAlpError_OnUpdate(e, t)</code> — 다중 태그 품질 검사</div></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ===================== Scd ===================== -->
+<div id="tab-scd" class="section">
+<div class="group-header">Scd_ — SCD (Safety Control Department) <span class="group-count">(안전계장 장치용)</span></div>
+<div class="fn-card">
+  <div class="fn-header" onclick="toggle(this)">
+    <div class="fn-meta">
+      <div class="fn-title">Scd_ 함수군 개요</div>
+      <div class="fn-desc">안전계장 장치 전용 — OffScan 상태 추가 처리가 핵심</div>
+      <div class="badges"><span class="badge b-scd">Scd</span></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="fn-body">
+    <div class="block">
+      <div class="block-title">CDA 대비 핵심 차이: OffScan 처리</div>
+      <div class="step"><div class="num nr">1</div><div class="step-text">품질 OFFSCAN → <code>LinExecState_OffScan_InActive</code> + 텍스트는 마지막값 유지</div></div>
+      <div class="step"><div class="num nr">2</div><div class="step-text">품질 BAD → <code>TxtError_InError</code> + <code>LinExecState_OnScan_Active</code></div></div>
+      <div class="step"><div class="num nr">3</div><div class="step-text">정상 → <code>TxtError_NoError</code> + <code>LinExecState_OnScan_Active</code></div></div>
+    </div>
+    <div class="block">
+      <div class="block-title">Scd 전용 주요 함수</div>
+      <div class="step"><div class="num nb">1</div><div class="step-text"><code>Scd_RegCntl_Mode_Hialm_EUDesc_OnUpdate(e, t)</code> — cp_hialm.type: RC/DVL/DVH/XML/XMH/L/H/LL/HH/RSL/RSH</div></div>
+      <div class="step"><div class="num nb">2</div><div class="step-text"><code>Scd_ILBP_AlpPV_OnUpdate(e, t)</code> — 인터록 바이패스 4가지 상태 (ON+Alarm, ON, OFF+Alarm, OFF)</div></div>
+      <div class="step"><div class="num nb">3</div><div class="step-text"><code>Scd_ILBPGraph_AlpError_OnUpdate(e, t)</code> — 두 개 소스 품질 모두 확인</div></div>
+      <div class="step"><div class="num nb">4</div><div class="step-text"><code>Scd_Bar_FreeAlmCnfg_OnUpdate</code> — 자유 알람 설정 (최대 8개 알람 타입 코드 검색)</div></div>
+      <div class="step"><div class="num nb">5</div><div class="step-text"><code>Scd_Bar_FixedAlmCnfg_OnUpdate</code> — 고정 알람 4개 (alarm1~4priority)</div></div>
+      <div class="step"><div class="num nb">6</div><div class="step-text"><code>Scd_DevBar_FreeAlmCnfg/FixedAlmCnfg</code> — 편차 바 알람 설정</div></div>
+    </div>
+    <div class="block">
+      <div class="block-title">ILBP 상태 코드 (Scd_ILBP_AlpPV_OnUpdate)</div>
+      <table class="var-table">
+        <tr><td>3</td><td>ON + Alarm (활성화 + 알람)</td></tr>
+        <tr><td>2</td><td>ON (활성화)</td></tr>
+        <tr><td>1</td><td>OFF + Alarm (비활성 + 알람)</td></tr>
+        <tr><td>0</td><td>OFF (비활성)</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ===================== UZ ===================== -->
+<div id="tab-uz" class="section">
+<div class="group-header">UZ_ — Safety/SIS 장치 <span class="group-count">(유니버설 존 안전 장치)</span></div>
+<div class="fn-card">
+  <div class="fn-header" onclick="toggle(this)">
+    <div class="fn-meta">
+      <div class="fn-title">UZ_ / UZ_CDA_ / FG_ 함수군 개요</div>
+      <div class="fn-desc">UZ 안전 장치 전용 — OffScan 처리 + Fire&Gas 감지기 + First-Out 로직</div>
+      <div class="badges"><span class="badge b-uz">UZ</span></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="fn-body">
+    <div class="block">
+      <div class="block-title">주요 UZ 전용 함수</div>
+      <div class="step"><div class="num nb">1</div><div class="step-text"><code>UZ_CDA_Graph_AlpError_OnUpdate</code> — 여러 파라미터 품질 체크 (하나라도 BAD이면 InError)</div></div>
+      <div class="step"><div class="num nb">2</div><div class="step-text"><code>UZ_CDA_FirstXMTF_OnUpdate</code> — First-Out 표시 + XMT Fault + Timer/Delay 상태 업데이트</div></div>
+      <div class="step"><div class="num nb">3</div><div class="step-text"><code>UZ_CDA_FirstXMTFXooY_OnUpdate</code> — XooY 방식 1~3개 XMT Fault 개별 표시</div></div>
+      <div class="step"><div class="num nb">4</div><div class="step-text"><code>UZ_CDA_Trip_OnUpdate</code> — TxtTrip 스타일 + cp_BlockAlarm=1이면 RecPV.alarm 연결</div></div>
+      <div class="step"><div class="num nb">5</div><div class="step-text"><code>UZ_CDA_MOS_OnUpdate</code> — PV+OP 합산값으로 RecAlarm 스타일 결정</div></div>
+      <div class="step"><div class="num nb">6</div><div class="step-text"><code>UZ_CDA_MOSEnable_OnUpate</code> — TxtState 스타일 (Enable/Disable)</div></div>
+      <div class="step"><div class="num nb">7</div><div class="step-text"><code>UZ_CDA_ready2reset_OnUpdate</code> — PolReady + TxtReady 동시 스타일 업데이트</div></div>
+      <div class="step"><div class="num nb">8</div><div class="step-text"><code>UZ_MultGraphAlpError_OnUpdate(e, t)</code> — OffScan=Active, Bad=Bad 구분 처리</div></div>
+    </div>
+    <div class="block">
+      <div class="block-title">Fire&Gas (FG_) 감지기 주요 함수</div>
+      <div class="step"><div class="num nb">1</div><div class="step-text"><code>FG_GasDetector_AlpPv_OnUpdate(e, t)</code> — TxtINH 있으면 Inhibit 처리, t번째부터 알람 상태 순서대로 확인</div></div>
+      <div class="step"><div class="num nb">2</div><div class="step-text"><code>FG_MultGraphAlpError_OnUpdate(e, t)</code> — OffScan/Bad 구분 + LinExecState 연동</div></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ===================== FF ===================== -->
+<div id="tab-ff" class="section">
+<div class="group-header">FF_ — Foundation Fieldbus <span class="group-count">(FF 필드버스 장치용)</span></div>
+<div class="fn-card">
+  <div class="fn-header" onclick="toggle(this)">
+    <div class="fn-meta">
+      <div class="fn-title">FF_ 함수군 개요</div>
+      <div class="fn-desc">Foundation Fieldbus 장치 전용 — 알람 우선순위 체계가 완전히 다름</div>
+      <div class="badges"><span class="badge b-ff">FF</span></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="fn-body">
+    <div class="block">
+      <div class="block-title">FF 알람 우선순위 체계 (FFAlmPrior 함수)</div>
+      <table class="var-table">
+        <tr><td>1~7</td><td>→ "Low" 우선순위</td></tr>
+        <tr><td>8~11</td><td>→ "High" 우선순위</td></tr>
+        <tr><td>12~15</td><td>→ "Urgent" 우선순위</td></tr>
+        <tr><td>그외</td><td>→ "None" (알람 없음)</td></tr>
+      </table>
+    </div>
+    <div class="block">
+      <div class="block-title">FF 전용 주요 함수</div>
+      <div class="step"><div class="num nb">1</div><div class="step-text"><code>FF_RegCntl_AlpDev_OnUpdate</code> — SP 직접 뺄셈 (cp_dev 없음)</div></div>
+      <div class="step"><div class="num nb">2</div><div class="step-text"><code>FF_Mode_Hialm_EUDesc_OnUpdate</code> — cp_PID_hialm_type 비트마스크 방식 (CDA와 다름)</div></div>
+      <div class="step"><div class="num nb">3</div><div class="step-text"><code>FF_Alarm_AlmDis_OnUpdate</code> — cp_almdisstate 기반 TxtAlmEnbState 표시/숨김</div></div>
+      <div class="step"><div class="num nb">4</div><div class="step-text"><code>FF_ExecState_Alp_OnUpdate</code> — "OOS" 문자열 비교 (CDA는 숫자 1 비교)</div></div>
+      <div class="step"><div class="num nb">5</div><div class="step-text"><code>FF_DevBar_OnUpdate</code> — 범위 기본값 = 20% of (euhi-eulo), CDA는 10%</div></div>
+    </div>
+    <div class="block">
+      <div class="block-title">FF PID HiAlm 타입 비트마스크</div>
+      <table class="var-table">
+        <tr><td>0x02</td><td>HH (High High)</td><td style="width:50px">0x08</td><td>LL (Low Low)</td></tr>
+        <tr><td>0x04</td><td>H (High)</td><td>0x10</td><td>L (Low)</td></tr>
+        <tr><td>0x20</td><td>DVH (편차상한)</td><td>0x40</td><td>DVL (편차하한)</td></tr>
+        <tr><td>0x80</td><td>BLK (블록 알람)</td><td></td><td></td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ===================== All ===================== -->
+<div id="tab-all" class="section">
+<div class="group-header">All_ — 공통 Shape 이벤트 핸들러 <span class="group-count">(장치 타입 무관 공용)</span></div>
+
+<div class="fn-card">
+  <div class="fn-header" onclick="toggle(this)">
+    <div class="fn-meta">
+      <div class="fn-title">All_OnClick / All_OnCMenu / All_MultAlm_OnClick / All_MultAlm_OnCMenu</div>
+      <div class="fn-desc">쉐이프 클릭/우클릭/다중알람 클릭 처리</div>
+      <div class="badges"><span class="badge b-click">OnClick</span></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="fn-body">
+    <div class="block">
+      <div class="block-title">All_OnClick 흐름 (앞 탭에서 상세 설명)</div>
+      <div class="step"><div class="num nb">1</div><div class="step-text">SelectBox_Color → Yoking → SafeView → faceplatefile 분기 → 팝업/직접실행</div></div>
+    </div>
+    <div class="block">
+      <div class="block-title">All_MultAlm_OnClick (다중 알람 쉐이프)</div>
+      <div class="step"><div class="num nb">1</div><div class="step-text">visible 알람 중 마지막(가장 높은) 것의 인덱스 찾기</div></div>
+      <div class="step"><div class="num nb">2</div><div class="step-text">해당 인덱스의 faceplatefile{N} 읽기</div></div>
+      <div class="step"><div class="num nb">3</div><div class="step-text">없으면 ConAlarmState.click(), "-"이면 ObjSel(), 있으면 팝업</div></div>
+    </div>
+    <div class="block">
+      <div class="block-title">All_OnCMenu / All_MultAlm_OnCMenu</div>
+      <div class="step"><div class="num nb">1</div><div class="step-text">CMenu_GSH 어트리뷰트 없거나 ContextMenuFile이 비어있으면 → 기본 컨텍스트 메뉴</div></div>
+      <div class="step"><div class="num nb">2</div><div class="step-text">있으면 → <code>HDXPopupBehavior.invokeShortcutMenu(파일명)</code></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="fn-card">
+  <div class="fn-header" onclick="toggle(this)">
+    <div class="fn-meta">
+      <div class="fn-title">All_Radar_OnClick / All_Radar_OnCMenu / ObjSel_Radar</div>
+      <div class="fn-desc">레이더 쉐이프 — 다중 포인트 인덱스 기반 처리</div>
+      <div class="badges"><span class="badge b-click">OnClick</span></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="fn-body">
+    <div class="block">
+      <div class="block-title">동작</div>
+      <div class="step"><div class="num nb">1</div><div class="step-text">id 뒤 1~2자리에서 인덱스(t) 추출</div></div>
+      <div class="step"><div class="num nb">2</div><div class="step-text">ConAlarmState{t} 또는 ScConAlpPV{t} 대상 오브젝트 결정</div></div>
+      <div class="step"><div class="num nb">3</div><div class="step-text">faceplatefile{t} 기반으로 직접실행/팝업 분기</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="fn-card">
+  <div class="fn-header" onclick="toggle(this)">
+    <div class="fn-meta">
+      <div class="fn-title">All_ProcessLines_OnUpdate(e, t)</div>
+      <div class="fn-desc">프로세스 라인 강조 — 키워드 기반 styleClass 일괄 변경</div>
+      <div class="badges"><span class="badge b-update">OnUpdate</span></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="fn-body">
+    <div class="block">
+      <div class="block-title">동작</div>
+      <div class="step"><div class="num nb">1</div><div class="step-text">PV == cp_Ovalue → 활성(cp_OLine_Style), 아니면 비활성(cp_CLine_Style)</div></div>
+      <div class="step"><div class="num nb">2</div><div class="step-text">페이지 전체 순회 → id에 cp_keyword 포함된 모든 엘리먼트에 스타일 일괄 적용</div></div>
+      <div class="step"><div class="num nb">3</div><div class="step-text">t=3이면 cp_keyword2도 추가 처리 (역방향 강조)</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="fn-card">
+  <div class="fn-header" onclick="toggle(this)">
+    <div class="fn-meta">
+      <div class="fn-title">All_NavTitlePage_onshapeload(e)</div>
+      <div class="fn-desc">방향키 네비게이션 버튼 초기화 (Left/Right/Up/Down)</div>
+      <div class="badges"><span class="badge b-load">OnShapeLoad</span></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="fn-body">
+    <div class="block">
+      <div class="block-title">동작</div>
+      <div class="step"><div class="num nb">1</div><div class="step-text"><code>UseArrow_Key_Nav=YES</code> 이면 body에 keyup 핸들러 등록</div></div>
+      <div class="step"><div class="num nb">2</div><div class="step-text">각 방향 cp_left/right/up/down 프로퍼티 확인 → 없으면 disabled+title 설정</div></div>
+      <div class="step"><div class="num nb">3</div><div class="step-text">Page_NavKeyUp: 방향키(←↑→↓) → 해당 버튼 .click()</div></div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<!-- ===================== 공통 ===================== -->
+<div id="tab-common" class="section">
+<div class="group-header">공통/초기화 함수 <span class="group-count">(페이지 생명주기 전체)</span></div>
+
+<div class="fn-card">
+  <div class="fn-header" onclick="toggle(this)">
+    <div class="fn-meta">
+      <div class="fn-title">Butt_Page_OnShapeLoad(e, t)</div>
+      <div class="fn-desc">가장 복잡한 초기화 함수 — 태그명/EU 표시 방식 9가지 케이스 처리</div>
+      <div class="badges"><span class="badge b-load">OnShapeLoad</span><span class="badge b-calc">복잡</span></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="fn-body">
+    <div class="block">
+      <div class="block-title">cp_TagnameEU 콤마 분리 값 해석</div>
+      <table class="var-table">
+        <tr><td>n=1</td><td>cp_TagnameEU 없음 → 둘 다 빈값</td></tr>
+        <tr><td>n=2</td><td>s="-" → 이름없음, EU=데이터</td></tr>
+        <tr><td>n=3</td><td>s="-" → 이름없음, EU=고정값(l)</td></tr>
+        <tr><td>n=4</td><td>l="" → 이름=태그명, EU없음</td></tr>
+        <tr><td>n=5</td><td>단일값 → 이름=태그명, EU=데이터</td></tr>
+        <tr><td>n=6</td><td>s="" → 이름=태그명, EU=고정값</td></tr>
+        <tr><td>n=7</td><td>l="-" → 이름=고정값(s), EU없음</td></tr>
+        <tr><td>n=8</td><td>l="" → 이름=고정값(s), EU=데이터</td></tr>
+        <tr><td>n=9</td><td>이름=고정값(s), EU=고정값(l)</td></tr>
+        <tr><td>n=10</td><td>s="" l="" → 이름=태그명, EU=데이터</td></tr>
+      </table>
+    </div>
+    <div class="block">
+      <div class="block-title">EU 위치(EUPos) 처리</div>
+      <div class="step"><div class="num nb">1</div><div class="step-text">"R" → TxtEUDesc를 PV 오른쪽에 배치 (pixelLeft 계산)</div></div>
+      <div class="step"><div class="num nb">2</div><div class="step-text">"L" → TxtEUDesc를 PV 왼쪽에 배치</div></div>
+      <div class="step"><div class="num nb">3</div><div class="step-text">"B" → TxtEUDesc를 PV 아래쪽에 배치</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="fn-card">
+  <div class="fn-header" onclick="toggle(this)">
+    <div class="fn-meta">
+      <div class="fn-title">toggleNameEU(e, t)</div>
+      <div class="fn-desc">TxtName/TxtEUDesc 가시성 토글 (name/engu/hidden 모드)</div>
+      <div class="badges"><span class="badge b-load">초기화</span></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="fn-body">
+    <div class="block">
+      <div class="block-title">t 값별 동작</div>
+      <table class="var-table">
+        <tr><td>"name"</td><td>TxtName visible, TxtEUDesc: EUPos 있으면 visible, 없으면 hidden</td></tr>
+        <tr><td>"engu"</td><td>TxtName hidden, TxtEUDesc visible</td></tr>
+        <tr><td>그외</td><td>둘 다 hidden</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="fn-card">
+  <div class="fn-header" onclick="toggle(this)">
+    <div class="fn-meta">
+      <div class="fn-title">SH_ 함수군 (Show/Hide)</div>
+      <div class="fn-desc">키워드 기반 오브젝트 표시/숨김 그룹 제어</div>
+      <div class="badges"><span class="badge b-click">OnClick</span><span class="badge b-load">OnShapeLoad</span></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="fn-body">
+    <div class="block">
+      <div class="block-title">SH_BtnGrp_OnClick (Show/Hide 버튼)</div>
+      <div class="step"><div class="num nb">1</div><div class="step-text">버튼 값("Show"/"Hide") → ShowHideKeyword 딕셔너리 업데이트</div></div>
+      <div class="step"><div class="num nb">2</div><div class="step-text">cp_keyword 콤마분리 목록 → 각 키워드에 대해 SH_Obj_visibility() 호출</div></div>
+    </div>
+    <div class="block">
+      <div class="block-title">SH_BtnToggleGrp_OnClick (토글 버튼)</div>
+      <div class="step"><div class="num nb">1</div><div class="step-text">cp_TextForShow/Hide와 현재 버튼 텍스트 비교 → Show↔Hide 결정</div></div>
+      <div class="step"><div class="num nb">2</div><div class="step-text">딕셔너리 업데이트 + 버튼 텍스트/스타일 변경</div></div>
+    </div>
+    <div class="block">
+      <div class="block-title">SH_ObjAttr_visibility — 필터 방식</div>
+      <table class="var-table">
+        <tr><td>style/styleClass/className</td><td>className에 키워드 포함 + hsc.shape 아닌 것</td></tr>
+        <tr><td>key/keyword/id/name</td><td>id에 키워드 포함 + 부모 id에는 미포함</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="fn-card">
+  <div class="fn-header" onclick="toggle(this)">
+    <div class="fn-meta">
+      <div class="fn-title">common_onDictionarychanged()</div>
+      <div class="fn-desc">딕셔너리 값 변경 시 페이지 전체 갱신 — 이름/언어/트렌드/FreePens</div>
+      <div class="badges"><span class="badge b-update">DictionaryChanged</span></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="fn-body">
+    <div class="block">
+      <div class="block-title">처리 항목별 분기</div>
+      <div class="step"><div class="num nb">1</div><div class="step-text"><code>NameUnitsHidden</code>: hw-sp-global-nmeuhd=ON이면 전체 shape toggleNameEU 갱신</div></div>
+      <div class="step"><div class="num nb">2</div><div class="step-text"><code>TrendNo</code>: 글로벌 트렌드 변경 → UpdateTrendGroup() setTimeout</div></div>
+      <div class="step"><div class="num nb">3</div><div class="step-text"><code>TrendFreePens</code>: TrdSel 버튼에 "Free Pens N" 텍스트 업데이트</div></div>
+      <div class="step"><div class="num nb">4</div><div class="step-text"><code>DisplayLanguage</code>: DualText 항목 전체 갱신 + 언어 버튼 스타일 변경</div></div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<!-- ===================== 트렌드 ===================== -->
+<div id="tab-trend" class="section">
+<div class="group-header">트렌드/스파크라인 함수</div>
+
+<div class="fn-card">
+  <div class="fn-header" onclick="toggle(this)">
+    <div class="fn-meta">
+      <div class="fn-title">HistorySparkline_OnUpdate(e) / HistorySparkline_updateTrace</div>
+      <div class="fn-desc">히스토리 스파크라인 — TblHist에서 데이터 읽어 VML path로 그래프 직접 그리기</div>
+      <div class="badges"><span class="badge b-update">OnUpdate</span><span class="badge b-calc">그래프</span></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="fn-body">
+    <div class="block">
+      <div class="block-title">동작 순서</div>
+      <div class="step"><div class="num na">1</div><div class="step-text">H5SF 타입과 ScConAlpSS/MM 구분 → 맞는 소스 엘리먼트만 처리</div></div>
+      <div class="step"><div class="num na">2</div><div class="step-text">Point1~4 있는 것만 <code>HistorySparkline_updateTrace(shape, 1~4)</code> 개별 호출</div></div>
+      <div class="step"><div class="num na">3</div><div class="step-text">각 트레이스: EUHI/EULO 읽어 kY(Y축 스케일) 계산</div></div>
+      <div class="step"><div class="num na">4</div><div class="step-text">TblHist에서 샘플별 값 읽어 VML "m X,Y l X,Y ..." 경로 문자열 구성</div></div>
+      <div class="step"><div class="num na">5</div><div class="step-text">NaN값 → "m" (펜업), 유효값 → "l" (펜다운)</div></div>
+      <div class="step"><div class="num na">6</div><div class="step-text"><code>r.path = strPath + " e"</code> → VML shape에 경로 직접 적용</div></div>
+    </div>
+    <div class="block">
+      <div class="block-title">참조선(ReferenceLine) 기능</div>
+      <div class="step"><div class="num na">1</div><div class="step-text">onclick → showRefLine(): 마우스 X좌표 → 샘플 오프셋 계산 → 수직선 그리기</div></div>
+      <div class="step"><div class="num na">2</div><div class="step-text">툴팁에 타임스탬프 + 각 트레이스 값 표시</div></div>
+      <div class="step"><div class="num na">3</div><div class="step-text">10초 후 hideRefLine() 자동 호출</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="fn-card">
+  <div class="fn-header" onclick="toggle(this)">
+    <div class="fn-meta">
+      <div class="fn-title">Sparkline_OnShapeLoad / Sparkline_updateWrapper / Sparkline_updateTrace</div>
+      <div class="fn-desc">실시간 스파크라인 — setInterval로 주기적 갱신 + 배열 버퍼 방식</div>
+      <div class="badges"><span class="badge b-load">OnShapeLoad</span><span class="badge b-calc">실시간</span></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="fn-body">
+    <div class="block">
+      <div class="block-title">OnShapeLoad 동작</div>
+      <div class="step"><div class="num na">1</div><div class="step-text">Period/BaseRate → kX(X축 스케일), MaxSamples 계산</div></div>
+      <div class="step"><div class="num na">2</div><div class="step-text">arrPV1~4 배열 어트리뷰트 초기화</div></div>
+      <div class="step"><div class="num na">3</div><div class="step-text">4개 트레이스 VML path 오브젝트 drawTrendLine()으로 생성</div></div>
+    </div>
+    <div class="block">
+      <div class="block-title">updateWrapper (최초 업데이트 시)</div>
+      <div class="step"><div class="num na">1</div><div class="step-text">FirstUpdate 확인 → 각 PV 품질 체크 (품질 0 또는 BAD 제외)</div></div>
+      <div class="step"><div class="num na">2</div><div class="step-text">유효한 것만 setInterval(Sparkline_updateTrace, BaseRate×1000) 등록</div></div>
+    </div>
+    <div class="block">
+      <div class="block-title">updateTrace (주기적 호출)</div>
+      <div class="step"><div class="num na">1</div><div class="step-text">현재 ScConAlpPV 값을 배열 앞에 추가 (unshift), 초과분 제거 (pop)</div></div>
+      <div class="step"><div class="num na">2</div><div class="step-text">배열 전체 → VML 경로 문자열 구성 → path 적용</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="fn-card">
+  <div class="fn-header" onclick="toggle(this)">
+    <div class="fn-meta">
+      <div class="fn-title">AlpTrendGrp_update / AlpTrendGrpWrapper_update / AlpTrendGrp_change</div>
+      <div class="fn-desc">트렌드 그룹 번호 동기화 — TrdSel ↔ Trend_Sup_GSH 양방향</div>
+      <div class="badges"><span class="badge b-update">OnUpdate</span><span class="badge b-trend">트렌드</span></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="fn-body">
+    <div class="block">
+      <div class="block-title">AlpTrendGrp_update 동작</div>
+      <div class="step"><div class="num na">1</div><div class="step-text">최초(bTrendSet=false): 딕셔너리 TrendNo 읽어 값 설정 → bTrendSet=true</div></div>
+      <div class="step"><div class="num na">2</div><div class="step-text">200ms 후 is_empty() → 빈 펜 수 표시</div></div>
+      <div class="step"><div class="num na">3</div><div class="step-text">bLoaded=false이면 1000ms 후 upd_chart()</div></div>
+      <div class="step"><div class="num na">4</div><div class="step-text">TrdSel과 값 다르면 동기화</div></div>
+    </div>
+    <div class="block">
+      <div class="block-title">AlpTrendGrp_change 동작</div>
+      <div class="step"><div class="num na">1</div><div class="step-text">TrdChangeOnceSrc = 현재 윈도우 핸들 (변경 출처 기록)</div></div>
+      <div class="step"><div class="num na">2</div><div class="step-text">전역 TrendNo 딕셔너리 업데이트</div></div>
+      <div class="step"><div class="num na">3</div><div class="step-text">Trend_Sup_GSH와 값 다르면 동기화</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="fn-card">
+  <div class="fn-header" onclick="toggle(this)">
+    <div class="fn-meta">
+      <div class="fn-title">view_mini_trend() / pmd_view_mini_trend()</div>
+      <div class="fn-desc">미니 트렌드 팝업 — PV/SP/OP 3개 트레이스 URL 조립</div>
+      <div class="badges"><span class="badge b-click">실행</span><span class="badge b-trend">트렌드</span></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="fn-body">
+    <div class="block">
+      <div class="block-title">동작</div>
+      <div class="step"><div class="num na">1</div><div class="step-text">Trd_PointPV / Trd_PointSP / Trd_PointOP 각각 파싱 → 포인트명, 파라미터명 추출</div></div>
+      <div class="step"><div class="num na">2</div><div class="step-text">동적 치환({%...%}) 있으면 ConAlarmState 또는 ScConAlpPV에서 실제 태그명 읽기</div></div>
+      <div class="step"><div class="num na">3</div><div class="step-text">Mini_Trend CSS에서 left/top_position 읽어 팝업 위치 결정</div></div>
+      <div class="step"><div class="num na">4</div><div class="step-text"><code>Mini_Trend_Popup.htm?Point1=...&Parameter1=...&Title=...</code> URL 조립 후 팝업</div></div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+function switchTab(n){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  const names=['cda','pmd','hpm','hg','scd','uz','ff','all','common','trend'];
+  const idx=names.indexOf(n);
+  if(idx>=0){document.querySelectorAll('.tab')[idx].classList.add('active');}
+  const sec=document.getElementById('tab-'+n);
+  if(sec)sec.classList.add('active');
+}
+function toggle(h){
+  const b=h.nextElementSibling,c=h.querySelector('.chevron');
+  const o=b.classList.contains('open');
+  b.classList.toggle('open',!o);
+  c.classList.toggle('open',!o);
+}
+document.getElementById('search').addEventListener('input',function(){
+  const q=this.value.toLowerCase().trim();
+  document.querySelectorAll('.fn-card').forEach(c=>{
+    const txt=(c.querySelector('.fn-title')?.textContent||'').toLowerCase()+
+              (c.querySelector('.fn-desc')?.textContent||'').toLowerCase();
+    c.classList.toggle('hidden',q.length>0&&!txt.includes(q));
+  });
+  if(q.length>0){
+    document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s=>{
+      const vis=s.querySelectorAll('.fn-card:not(.hidden)').length>0;
+      if(vis&&!document.querySelector('.section.active')){
+        s.classList.add('active');
+        const id=s.id.replace('tab-','');
+        const names=['cda','pmd','hpm','hg','scd','uz','ff','all','common','trend'];
+        const idx=names.indexOf(id);
+        if(idx>=0)document.querySelectorAll('.tab')[idx].classList.add('active');
+      }
+    });
+  }
+});
+</script>
+</body>
+</html>
